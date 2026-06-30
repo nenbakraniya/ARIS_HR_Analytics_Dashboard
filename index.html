@@ -1,0 +1,1166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ARIS People Intelligence Dashboard</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #F7F8FA;
+    --surface: #FFFFFF;
+    --border: #E4E7EC;
+    --text-primary: #111827;
+    --text-secondary: #6B7280;
+    --text-muted: #9CA3AF;
+    --accent: #1E40AF;
+    --accent-light: #EFF6FF;
+    --warning: #D97706;
+    --warning-light: #FFFBEB;
+    --danger: #DC2626;
+    --danger-light: #FEF2F2;
+    --success: #059669;
+    --success-light: #ECFDF5;
+    --purple: #7C3AED;
+    --purple-light: #F5F3FF;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text-primary);
+    font-size: 14px;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .logo-block {
+    width: 36px;
+    height: 36px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 800;
+    font-size: 15px;
+    letter-spacing: -0.5px;
+  }
+
+  .header-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .header-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 1px;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .badge-proposed {
+    background: var(--warning-light);
+    color: var(--warning);
+    border: 1px solid #FDE68A;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.3px;
+  }
+
+  .badge-date {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  /* NARRATIVE BANNER */
+  .narrative {
+    background: var(--accent);
+    color: white;
+    padding: 14px 32px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .narrative-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    opacity: 0.7;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .narrative-text {
+    font-size: 13px;
+    opacity: 0.92;
+    line-height: 1.4;
+  }
+
+  .narrative-text strong {
+    font-weight: 700;
+    opacity: 1;
+  }
+
+  /* MAIN LAYOUT */
+  .main {
+    padding: 24px 32px;
+    max-width: 1280px;
+    margin: 0 auto;
+  }
+
+  /* SECTION LABEL */
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+  }
+
+  /* KPI ROW */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+
+  .kpi-card.ok::before { background: var(--success); }
+  .kpi-card.warn::before { background: var(--warning); }
+  .kpi-card.bad::before { background: var(--danger); }
+  .kpi-card.neutral::before { background: var(--accent); }
+  .kpi-card.purple::before { background: var(--purple); }
+
+  .kpi-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-weight: 500;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .kpi-value {
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1;
+    margin-bottom: 6px;
+    letter-spacing: -1px;
+  }
+
+  .kpi-card.ok .kpi-value { color: var(--success); }
+  .kpi-card.warn .kpi-value { color: var(--warning); }
+  .kpi-card.bad .kpi-value { color: var(--danger); }
+  .kpi-card.neutral .kpi-value { color: var(--accent); }
+  .kpi-card.purple .kpi-value { color: var(--purple); }
+
+  .kpi-context {
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.4;
+  }
+
+  .kpi-delta {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 11px;
+    font-weight: 600;
+    margin-top: 4px;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+
+  .kpi-delta.up-bad { background: var(--danger-light); color: var(--danger); }
+  .kpi-delta.down-good { background: var(--success-light); color: var(--success); }
+  .kpi-delta.up-good { background: var(--success-light); color: var(--success); }
+  .kpi-delta.neutral-d { background: var(--accent-light); color: var(--accent); }
+
+  /* GRID 2-COL */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-bottom: 18px;
+  }
+
+  .grid-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 18px;
+    margin-bottom: 18px;
+  }
+
+  .grid-3-1 {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 18px;
+    margin-bottom: 18px;
+  }
+
+  /* CARD */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 22px;
+  }
+
+  .card-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+  }
+
+  .card-desc {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 18px;
+    line-height: 1.4;
+  }
+
+  /* PROBLEM CALLOUT */
+  .problem-box {
+    background: var(--danger-light);
+    border: 1px solid #FECACA;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 18px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  .problem-icon {
+    font-size: 16px;
+    margin-top: 1px;
+  }
+
+  .problem-text {
+    font-size: 12px;
+    color: #991B1B;
+    line-height: 1.5;
+  }
+
+  .problem-text strong { font-weight: 700; }
+
+  /* SOLUTION CALLOUT */
+  .solution-box {
+    background: var(--accent-light);
+    border: 1px solid #BFDBFE;
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-bottom: 18px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+
+  .solution-text {
+    font-size: 12px;
+    color: #1E40AF;
+    line-height: 1.5;
+  }
+
+  .solution-text strong { font-weight: 700; }
+
+  /* BAR CHART */
+  .bar-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 10px;
+  }
+
+  .bar-label {
+    font-size: 12px;
+    color: var(--text-secondary);
+    width: 120px;
+    flex-shrink: 0;
+    font-weight: 500;
+  }
+
+  .bar-track {
+    flex: 1;
+    height: 10px;
+    background: var(--bg);
+    border-radius: 999px;
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.6s ease;
+  }
+
+  .bar-fill.blue { background: var(--accent); }
+  .bar-fill.warn { background: var(--warning); }
+  .bar-fill.red { background: var(--danger); }
+  .bar-fill.green { background: var(--success); }
+  .bar-fill.purple { background: var(--purple); }
+
+  .bar-val {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-primary);
+    width: 36px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .bar-tag {
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 4px;
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  .bar-tag.risk { background: var(--danger-light); color: var(--danger); }
+  .bar-tag.ok { background: var(--success-light); color: var(--success); }
+  .bar-tag.warn { background: var(--warning-light); color: var(--warning); }
+
+  /* DIVIDER */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 14px 0;
+  }
+
+  /* TABLE */
+  .table-wrap {
+    overflow: hidden;
+  }
+
+  .table-row {
+    display: grid;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+    font-size: 12px;
+  }
+
+  .table-row:last-child { border-bottom: none; }
+
+  .table-header {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    padding: 0 0 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .col-dept { color: var(--text-primary); font-weight: 600; }
+  .col-num { color: var(--text-secondary); }
+  .col-num.red { color: var(--danger); font-weight: 700; }
+  .col-num.green { color: var(--success); font-weight: 700; }
+  .col-num.warn { color: var(--warning); font-weight: 700; }
+
+  .status-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    margin-right: 5px;
+  }
+
+  .dot-red { background: var(--danger); }
+  .dot-warn { background: var(--warning); }
+  .dot-green { background: var(--success); }
+
+  /* SCATTER-STYLE COMP CHART */
+  .comp-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 8px;
+  }
+
+  .comp-item {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+
+  .comp-role {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 6px;
+  }
+
+  .comp-bar-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+
+  .comp-label-s {
+    font-size: 10px;
+    color: var(--text-muted);
+    width: 50px;
+  }
+
+  .comp-bar-track {
+    flex: 1;
+    height: 8px;
+    background: var(--bg);
+    border-radius: 999px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .comp-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+  }
+
+  .comp-bar-marker {
+    position: absolute;
+    top: -2px;
+    width: 2px;
+    height: 12px;
+    background: var(--text-secondary);
+    border-radius: 1px;
+  }
+
+  .comp-val {
+    font-size: 10px;
+    font-weight: 700;
+    width: 32px;
+    text-align: right;
+  }
+
+  .comp-delta-tag {
+    display: inline-flex;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 3px;
+    margin-top: 2px;
+  }
+
+  /* ROADMAP */
+  .roadmap-row {
+    display: flex;
+    gap: 0;
+    margin-top: 8px;
+  }
+
+  .roadmap-phase {
+    flex: 1;
+    padding: 12px 14px;
+    border: 1px solid var(--border);
+    border-right: none;
+    position: relative;
+  }
+
+  .roadmap-phase:last-child { border-right: 1px solid var(--border); border-radius: 0 8px 8px 0; }
+  .roadmap-phase:first-child { border-radius: 8px 0 0 8px; }
+
+  .roadmap-phase.active {
+    background: var(--accent-light);
+    border-color: var(--accent);
+  }
+
+  .roadmap-num {
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--text-muted);
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+  }
+
+  .roadmap-phase.active .roadmap-num { color: var(--accent); }
+
+  .roadmap-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+  }
+
+  .roadmap-items {
+    list-style: none;
+    font-size: 11px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
+  .roadmap-items li::before {
+    content: "→ ";
+    color: var(--text-muted);
+  }
+
+  .roadmap-phase.active .roadmap-items li::before { color: var(--accent); }
+
+  /* DATA SOURCE STATUS */
+  .source-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+  }
+
+  .source-row:last-child { border-bottom: none; }
+
+  .source-name { font-weight: 600; color: var(--text-primary); }
+  .source-type { color: var(--text-muted); font-size: 11px; }
+
+  .source-status {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 20px;
+  }
+
+  .source-status.silo { background: var(--danger-light); color: var(--danger); }
+  .source-status.partial { background: var(--warning-light); color: var(--warning); }
+  .source-status.target { background: var(--success-light); color: var(--success); }
+
+  /* INSIGHT PILLS */
+  .insight-row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 6px;
+  }
+
+  .insight-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  .insight-item.red { background: var(--danger-light); color: #7F1D1D; }
+  .insight-item.warn { background: var(--warning-light); color: #78350F; }
+  .insight-item.blue { background: var(--accent-light); color: #1E3A8A; }
+
+  .insight-icon { font-size: 14px; margin-top: 0px; }
+  .insight-text strong { font-weight: 700; }
+
+  /* FOOTER */
+  .footer {
+    margin-top: 32px;
+    padding: 18px 32px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .footer-left {
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .footer-right {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-align: right;
+  }
+
+  .footer-right strong {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .donut-wrap {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-top: 8px;
+  }
+
+  .donut-svg { flex-shrink: 0; }
+
+  .donut-legend { flex: 1; }
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+    font-size: 12px;
+  }
+
+  .legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .legend-label { color: var(--text-secondary); flex: 1; }
+  .legend-val { font-weight: 700; color: var(--text-primary); }
+
+  .mini-kpi-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 8px;
+  }
+
+  .mini-kpi {
+    background: var(--bg);
+    border-radius: 8px;
+    padding: 10px 12px;
+    text-align: center;
+  }
+
+  .mini-kpi-val {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+
+  .mini-kpi-label {
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-top: 2px;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-left">
+    <div class="logo-block">A</div>
+    <div>
+      <div class="header-title">ARIS People Intelligence Dashboard</div>
+      <div class="header-sub">Proposed HR Analytics Framework — Req #274 Initiative</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <span class="badge-proposed">PROPOSED SOLUTION</span>
+    <span class="badge-date">June 2026</span>
+  </div>
+</div>
+
+<!-- NARRATIVE BANNER -->
+<div class="narrative">
+  <span class="narrative-label">The Problem</span>
+  <span class="narrative-text">
+    ARIS's people data lives in <strong>4 disconnected systems</strong> — Dayforce, payroll, finance, and equity — with no unified view. Without a single source of truth, the CEO, CFO, and Silver Lake cannot answer basic questions about workforce cost, attrition risk, or hiring ROI. <strong>This dashboard shows what a connected HR analytics layer would reveal — and what decisions it enables.</strong>
+  </span>
+</div>
+
+<div class="main">
+
+  <!-- KPI ROW -->
+  <div class="section-label">Workforce at a Glance — ARIS (Illustrative Baseline, ~300 Employees)</div>
+  <div class="kpi-row">
+
+    <div class="kpi-card warn">
+      <div class="kpi-label">Voluntary Attrition Rate</div>
+      <div class="kpi-value">18%</div>
+      <div class="kpi-context">Estimated annual rate</div>
+      <div class="kpi-delta up-bad">↑ Above 12% SaaS benchmark</div>
+    </div>
+
+    <div class="kpi-card bad">
+      <div class="kpi-label">Data Source Fragmentation</div>
+      <div class="kpi-value">4</div>
+      <div class="kpi-context">Disconnected systems with no unified HR model</div>
+      <div class="kpi-delta up-bad">No single source of truth</div>
+    </div>
+
+    <div class="kpi-card neutral">
+      <div class="kpi-label">Total Headcount</div>
+      <div class="kpi-value">~300</div>
+      <div class="kpi-context">Across global offices</div>
+      <div class="kpi-delta neutral-d">PE reporting required quarterly</div>
+    </div>
+
+    <div class="kpi-card warn">
+      <div class="kpi-label">Workforce Cost Visibility</div>
+      <div class="kpi-value">~40%</div>
+      <div class="kpi-context">Estimated % of total comp data consolidated</div>
+      <div class="kpi-delta up-bad">60% cost data inaccessible</div>
+    </div>
+
+    <div class="kpi-card purple">
+      <div class="kpi-label">Time to HR Insight</div>
+      <div class="kpi-value">Days</div>
+      <div class="kpi-context">Current: manual data pulls per request</div>
+      <div class="kpi-delta neutral-d">Target: real-time self-serve</div>
+    </div>
+
+  </div>
+
+  <!-- ROW 1: Data Problem + Attrition Risk -->
+  <div class="grid-2">
+
+    <!-- DATA FRAGMENTATION -->
+    <div class="card">
+      <div class="card-title">The Core Problem: Fragmented Data Architecture</div>
+      <div class="card-desc">HR decisions currently require manual data pulls from 4 separate systems. No integrated model exists.</div>
+
+      <div class="problem-box">
+        <span class="problem-icon">⚠️</span>
+        <div class="problem-text">
+          <strong>Current State:</strong> Each system holds a partial view of the workforce. Reconciling them takes days, introduces errors, and blocks strategic decisions. The CEO and PE stakeholders have no real-time workforce visibility.
+        </div>
+      </div>
+
+      <div class="source-row">
+        <div>
+          <div class="source-name">Dayforce HRIS</div>
+          <div class="source-type">Headcount, roles, tenure, org structure</div>
+        </div>
+        <span class="source-status silo">Siloed</span>
+      </div>
+      <div class="source-row">
+        <div>
+          <div class="source-name">Payroll System</div>
+          <div class="source-type">Base salary, bonuses, variable comp</div>
+        </div>
+        <span class="source-status silo">Siloed</span>
+      </div>
+      <div class="source-row">
+        <div>
+          <div class="source-name">Finance / Workday</div>
+          <div class="source-type">Headcount cost, budget vs actuals</div>
+        </div>
+        <span class="source-status partial">Partial</span>
+      </div>
+      <div class="source-row">
+        <div>
+          <div class="source-name">Equity Platform</div>
+          <div class="source-type">RSU/option grants, vesting schedules</div>
+        </div>
+        <span class="source-status silo">Siloed</span>
+      </div>
+      <div class="source-row">
+        <div>
+          <div class="source-name">Unified HR Data Model</div>
+          <div class="source-type">Single source of truth for all above</div>
+        </div>
+        <span class="source-status target">→ To Build</span>
+      </div>
+
+      <div class="solution-box" style="margin-top: 14px; margin-bottom: 0;">
+        <span class="problem-icon">💡</span>
+        <div class="solution-text">
+          <strong>Proposed Solution:</strong> Build a clean, consolidated people data model in Excel/Power Query connecting all 4 sources. One dataset. Refreshable. Governed. PE-ready on demand.
+        </div>
+      </div>
+    </div>
+
+    <!-- ATTRITION RISK -->
+    <div class="card">
+      <div class="card-title">Attrition Risk by Department</div>
+      <div class="card-desc">Estimated voluntary attrition risk distribution. High attrition in revenue-critical teams has direct P&L impact for PE reporting.</div>
+
+      <div class="bar-row" style="margin-bottom: 14px;">
+        <span class="bar-label">Engineering</span>
+        <div class="bar-track"><div class="bar-fill red" style="width:72%"></div></div>
+        <span class="bar-val">24%</span>
+        <span class="bar-tag risk">High Risk</span>
+      </div>
+      <div class="bar-row">
+        <span class="bar-label">Sales & GTM</span>
+        <div class="bar-track"><div class="bar-fill warn" style="width:55%"></div></div>
+        <span class="bar-val">18%</span>
+        <span class="bar-tag warn">Monitor</span>
+      </div>
+      <div class="bar-row">
+        <span class="bar-label">Customer Success</span>
+        <div class="bar-track"><div class="bar-fill warn" style="width:45%"></div></div>
+        <span class="bar-val">15%</span>
+        <span class="bar-tag warn">Monitor</span>
+      </div>
+      <div class="bar-row">
+        <span class="bar-label">Product</span>
+        <div class="bar-track"><div class="bar-fill blue" style="width:30%"></div></div>
+        <span class="bar-val">10%</span>
+        <span class="bar-tag ok">Stable</span>
+      </div>
+      <div class="bar-row">
+        <span class="bar-label">G&A / HR / Finance</span>
+        <div class="bar-track"><div class="bar-fill green" style="width:18%"></div></div>
+        <span class="bar-val">6%</span>
+        <span class="bar-tag ok">Stable</span>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="insight-row">
+        <div class="insight-item red">
+          <span class="insight-icon">🔴</span>
+          <div class="insight-text"><strong>Engineering attrition at 24%</strong> — each senior engineer departure costs an estimated €80K–120K in replacement (recruiting + ramp time). At 300 employees, unaddressed this costs ~€1.2M annually.</div>
+        </div>
+        <div class="insight-item warn">
+          <span class="insight-icon">🟡</span>
+          <div class="insight-text"><strong>GTM attrition risk</strong> directly impacts ARR growth targets — Silver Lake's primary value creation metric for ARIS in its current growth phase.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ROW 2: Comp Benchmarking + Headcount -->
+  <div class="grid-2">
+
+    <!-- COMPENSATION BENCHMARKING -->
+    <div class="card">
+      <div class="card-title">Compensation vs. Market Benchmark</div>
+      <div class="card-desc">Without consolidated comp data, pay equity risks and retention gaps go undetected. Illustrative comparison against European SaaS market benchmarks (Radford / Mercer).</div>
+
+      <div class="comp-grid">
+
+        <div class="comp-item">
+          <div class="comp-role">Senior Engineer</div>
+          <div class="comp-bar-wrap">
+            <span class="comp-label-s">ARIS Pay</span>
+            <div class="comp-bar-track">
+              <div class="comp-bar-fill" style="width:68%; background: var(--accent);"></div>
+              <div class="comp-bar-marker" style="left: 80%;"></div>
+            </div>
+            <span class="comp-val" style="color: var(--accent);">€87K</span>
+          </div>
+          <div class="comp-bar-wrap">
+            <span class="comp-label-s">P50 Market</span>
+            <div class="comp-bar-track">
+              <div class="comp-bar-fill" style="width:80%; background: var(--border);"></div>
+            </div>
+            <span class="comp-val" style="color: var(--text-muted);">€108K</span>
+          </div>
+          <div>
+            <span class="comp-delta-tag" style="background: var(--danger-light); color: var(--danger);">↓ 19% below market</span>
+          </div>
+        </div>
+
+        <div class="comp-item">
+          <div class="comp-role">Account Executive</div>
+          <div class="comp-bar-wrap">
+            <span class="comp-label-s">ARIS Pay</span>
+            <div class="comp-bar-track">
+              <div class="comp-bar-fill" style="width:75%; background: var(--accent);"></div>
+              <div class="comp-bar-marker" style="left: 72%;"></div>
+            </div>
+            <span class="comp-val" style="color: var(--accent);">€75K</span>
+          </div>
+          <div class="comp-bar-wrap">
+            <span class="comp-label-s">P50 Market</span>
+            <div class="comp-bar-track">
+              <div class="comp-bar-fill" style="width:72%; background: var(--border);"></div>
+            </div>
+            <span class="comp-val" style="color: var(--text-muted);">€72K</span>
+          </div>
+          <div>
+            <span class="comp-delta-tag" style="background: var(--success-light); color: var(--success);">✓ At market</span>
+          </div>
+        </div>
+
+        <div class="comp-item">
+          <div class="comp-role">Product Manager</div>
+          <div class="comp-bar-wrap">
+            <span class="comp-label-s">ARIS Pay</span>
+            <div class="comp-bar-track">
+              <div class="comp-bar-fill" style="width:65%; background: var(--accent);"></div>
+              <div class="comp-bar-marker" style="left: 78%;"></div>
+            </div>
+            <span class="comp-val" style="color: var(--accent);">€82K</span>
+          </div>
+          <div class="comp-bar-wrap">
+            <span class="comp-label-s">P50 Market</span>
+            <div class="comp-bar-track">
+              <div class="comp-bar-fill" style="width:78%; background: var(--border);"></div>
+            </div>
+            <span class="comp-val" style="color: var(--text-muted);">€98K</span>
+          </div>
+          <div>
+            <span class="comp-delta-tag" style="background: var(--danger-light); color: var(--danger);">↓ 16% below market</span>
+          </div>
+        </div>
+
+        <div class="comp-item">
+          <div class="comp-role">Customer Success Mgr</div>
+          <div class="comp-bar-wrap">
+            <span class="comp-label-s">ARIS Pay</span>
+            <div class="comp-bar-track">
+              <div class="comp-bar-fill" style="width:70%; background: var(--accent);"></div>
+              <div class="comp-bar-marker" style="left: 68%;"></div>
+            </div>
+            <span class="comp-val" style="color: var(--accent);">€65K</span>
+          </div>
+          <div class="comp-bar-wrap">
+            <span class="comp-label-s">P50 Market</span>
+            <div class="comp-bar-track">
+              <div class="comp-bar-fill" style="width:68%; background: var(--border);"></div>
+            </div>
+            <span class="comp-val" style="color: var(--text-muted);">€63K</span>
+          </div>
+          <div>
+            <span class="comp-delta-tag" style="background: var(--success-light); color: var(--success);">✓ Slightly above</span>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="insight-item blue" style="margin-top: 12px; border-radius: 8px; padding: 10px 12px; background: var(--accent-light); color: #1E3A8A; display: flex; gap: 10px; font-size: 12px; line-height: 1.4;">
+        <span>💡</span>
+        <div><strong>Without consolidated comp data, this analysis is impossible.</strong> The first deliverable is a clean compensation dataset — salary, bonus, equity — in one model that makes this view real rather than illustrative.</div>
+      </div>
+    </div>
+
+    <!-- HEADCOUNT & WORKFORCE COST -->
+    <div class="card">
+      <div class="card-title">Workforce Cost Model — What Silver Lake Needs to See</div>
+      <div class="card-desc">PE stakeholders require quarterly workforce economics: total comp cost, cost per head by function, and headcount plan vs actuals.</div>
+
+      <div class="donut-wrap">
+        <svg class="donut-svg" width="120" height="120" viewBox="0 0 120 120">
+          <circle cx="60" cy="60" r="48" fill="none" stroke="#E4E7EC" stroke-width="18"/>
+          <!-- Engineering 35% -->
+          <circle cx="60" cy="60" r="48" fill="none" stroke="#1E40AF" stroke-width="18"
+            stroke-dasharray="105.6 196.4" stroke-dashoffset="0" transform="rotate(-90 60 60)"/>
+          <!-- Sales 28% -->
+          <circle cx="60" cy="60" r="48" fill="none" stroke="#7C3AED" stroke-width="18"
+            stroke-dasharray="84.5 217.5" stroke-dashoffset="-105.6" transform="rotate(-90 60 60)"/>
+          <!-- CS 18% -->
+          <circle cx="60" cy="60" r="48" fill="none" stroke="#059669" stroke-width="18"
+            stroke-dasharray="54.3 247.7" stroke-dashoffset="-190.1" transform="rotate(-90 60 60)"/>
+          <!-- Product 12% -->
+          <circle cx="60" cy="60" r="48" fill="none" stroke="#D97706" stroke-width="18"
+            stroke-dasharray="36.2 265.8" stroke-dashoffset="-244.4" transform="rotate(-90 60 60)"/>
+          <!-- G&A 7% -->
+          <circle cx="60" cy="60" r="48" fill="none" stroke="#9CA3AF" stroke-width="18"
+            stroke-dasharray="21.1 280.9" stroke-dashoffset="-280.6" transform="rotate(-90 60 60)"/>
+          <text x="60" y="55" text-anchor="middle" font-size="13" font-weight="800" fill="#111827">€18M</text>
+          <text x="60" y="69" text-anchor="middle" font-size="9" fill="#6B7280">est. total comp</text>
+        </svg>
+
+        <div class="donut-legend">
+          <div class="legend-item">
+            <div class="legend-dot" style="background:#1E40AF"></div>
+            <span class="legend-label">Engineering</span>
+            <span class="legend-val">35% · ~105 HC</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot" style="background:#7C3AED"></div>
+            <span class="legend-label">Sales & GTM</span>
+            <span class="legend-val">28% · ~84 HC</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot" style="background:#059669"></div>
+            <span class="legend-label">Customer Success</span>
+            <span class="legend-val">18% · ~54 HC</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot" style="background:#D97706"></div>
+            <span class="legend-label">Product</span>
+            <span class="legend-val">12% · ~36 HC</span>
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot" style="background:#9CA3AF"></div>
+            <span class="legend-label">G&A</span>
+            <span class="legend-val">7% · ~21 HC</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="mini-kpi-row">
+        <div class="mini-kpi">
+          <div class="mini-kpi-val" style="color: var(--accent);">€60K</div>
+          <div class="mini-kpi-label">Avg Cost Per Head</div>
+        </div>
+        <div class="mini-kpi">
+          <div class="mini-kpi-val" style="color: var(--danger);">€1.2M</div>
+          <div class="mini-kpi-label">Est. Attrition Cost / Year</div>
+        </div>
+        <div class="mini-kpi">
+          <div class="mini-kpi-val" style="color: var(--warning);">Q3 '26</div>
+          <div class="mini-kpi-label">Next Silver Lake Report</div>
+        </div>
+        <div class="mini-kpi">
+          <div class="mini-kpi-val" style="color: var(--success);">Day 1</div>
+          <div class="mini-kpi-label">Analytics Function Start</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ROW 3: Hiring efficiency + Proposed roadmap -->
+  <div class="grid-2">
+
+    <!-- HIRING FUNNEL -->
+    <div class="card">
+      <div class="card-title">Hiring Efficiency — Where Cost and Time Are Lost</div>
+      <div class="card-desc">Without connected recruiting and finance data, ARIS cannot calculate true cost-per-hire, time-to-fill, or quality-of-hire by team.</div>
+
+      <div style="margin-top: 4px;">
+        <div class="bar-row">
+          <span class="bar-label">Engineering</span>
+          <div class="bar-track"><div class="bar-fill red" style="width:80%"></div></div>
+          <span class="bar-val">72d</span>
+          <span class="bar-tag risk">Slow</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label">Sales / AE</span>
+          <div class="bar-track"><div class="bar-fill warn" style="width:55%"></div></div>
+          <span class="bar-val">48d</span>
+          <span class="bar-tag warn">Average</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label">Product</span>
+          <div class="bar-track"><div class="bar-fill warn" style="width:50%"></div></div>
+          <span class="bar-val">44d</span>
+          <span class="bar-tag warn">Average</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label">CS Manager</span>
+          <div class="bar-track"><div class="bar-fill blue" style="width:35%"></div></div>
+          <span class="bar-val">30d</span>
+          <span class="bar-tag ok">Fast</span>
+        </div>
+        <div class="bar-row">
+          <span class="bar-label">G&A Roles</span>
+          <div class="bar-track"><div class="bar-fill green" style="width:25%"></div></div>
+          <span class="bar-val">21d</span>
+          <span class="bar-tag ok">Fast</span>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="insight-row">
+        <div class="insight-item red">
+          <span class="insight-icon">🔴</span>
+          <div class="insight-text"><strong>72-day time-to-fill for Engineering</strong> costs an estimated €14K per open role in productivity loss. With 35% of workforce in Engineering and 24% attrition, this is the highest-cost HR problem ARIS faces.</div>
+        </div>
+        <div class="insight-item blue">
+          <span class="insight-icon">💡</span>
+          <div class="insight-text"><strong>A connected people data model</strong> would enable proactive workforce planning — predicting openings 60–90 days before they occur, reducing time-to-fill and protecting ARR delivery.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PROPOSED ROADMAP -->
+    <div class="card">
+      <div class="card-title">Proposed Build Roadmap — 90 Days to a Functioning HR Analytics Layer</div>
+      <div class="card-desc">A phased approach: connect the data first, then build the insight layer, then enable self-serve for the CEO, CFO, and PE reporting.</div>
+
+      <div class="roadmap-row">
+        <div class="roadmap-phase active">
+          <div class="roadmap-num">PHASE 1 · Days 1–30</div>
+          <div class="roadmap-title">Connect & Clean</div>
+          <ul class="roadmap-items">
+            <li>Map all 4 data sources</li>
+            <li>Build unified data model</li>
+            <li>Define governance rules</li>
+            <li>Establish KPI definitions</li>
+          </ul>
+        </div>
+        <div class="roadmap-phase">
+          <div class="roadmap-num">PHASE 2 · Days 31–60</div>
+          <div class="roadmap-title">Measure & Analyse</div>
+          <ul class="roadmap-items">
+            <li>Attrition risk model</li>
+            <li>Comp benchmarking</li>
+            <li>Cost per head by team</li>
+            <li>Hiring funnel metrics</li>
+          </ul>
+        </div>
+        <div class="roadmap-phase">
+          <div class="roadmap-num">PHASE 3 · Days 61–90</div>
+          <div class="roadmap-title">Decide & Predict</div>
+          <ul class="roadmap-items">
+            <li>CE/CFO/PE dashboard</li>
+            <li>Workforce plan model</li>
+            <li>AI-assisted reporting</li>
+            <li>Quarterly PE pack ready</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="insight-item blue" style="border-radius: 8px; padding: 10px 12px; background: var(--accent-light); color: #1E3A8A; display: flex; gap: 10px; font-size: 12px; line-height: 1.4; margin-top: 8px;">
+        <span>🎯</span>
+        <div><strong>By Day 90:</strong> ARIS leadership can answer any people question in minutes, not days. Workforce cost is visible in real time. Silver Lake receives a structured, data-driven quarterly workforce report. And the HR function operates as an analytical centre of excellence — not a reporting bottleneck.</div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<div class="footer">
+  <div class="footer-left">
+    <div>Prepared by <strong>Nen Bakraniya</strong> · Candidate, HR Data & AI Analyst (Req #274)</div>
+    <div style="margin-top: 3px;">Based on publicly available information and role requirements. All figures illustrative — actual values require internal data access.</div>
+  </div>
+  <div class="footer-right">
+    <div>This dashboard illustrates <strong>how I would approach</strong> the problem ARIS is hiring to solve.</div>
+    <div style="margin-top: 3px;">Built in initiative · June 2026 · Munich</div>
+  </div>
+</div>
+
+</body>
+</html>
